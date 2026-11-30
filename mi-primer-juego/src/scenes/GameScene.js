@@ -20,49 +20,101 @@ export class GameScene extends Phaser.Scene {
   create() {
     this.physics.world.setBounds(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
 
-    // 1. Nivel: Sedimento volcánico y Corriente de Cromwell trazada por 9 puntos
+    // 1. LECHO MARINO ABISAL (Azul profundo océanico en lugar de verde)
     const mapGfx = this.add.graphics();
-    mapGfx.fillStyle(0x06241c, 1);
+    mapGfx.fillStyle(0x041224, 1);
     mapGfx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
 
+    // Ondulaciones de arena volcánica y curvas batimétricas en el fondo marino
+    const bgRng = new Phaser.Math.RandomDataGenerator(['galapagos-seabed']);
+    mapGfx.lineStyle(2, 0x09203a, 0.75);
+    for (let y = 80; y < WORLD_HEIGHT; y += 110) {
+      mapGfx.beginPath();
+      for (let x = 0; x <= WORLD_WIDTH; x += 80) {
+        const waveY = y + Math.sin(x * 0.008 + y * 0.01) * 18;
+        if (x === 0) mapGfx.moveTo(x, waveY);
+        else mapGfx.lineTo(x, waveY);
+      }
+      mapGfx.strokePath();
+    }
+
+    // 2. CORRIENTE SUBMARINA DE CROMWELL (Capas de agua translúcida y líneas de flujo)
     const vectorPoints = PATH_POINTS.map((p) => new Phaser.Math.Vector2(p.x, p.y));
     this.spline = new Phaser.Curves.Spline(vectorPoints);
-    this.curveSamples = this.spline.getSpacedPoints(220);
+    this.curveSamples = this.spline.getSpacedPoints(240);
 
-    mapGfx.lineStyle(310, 0x0b3b49, 1);
-    this.spline.draw(mapGfx, 128);
-    mapGfx.lineStyle(260, 0x0f172a, 1);
-    this.spline.draw(mapGfx, 128);
+    // Halo exterior suave de la corriente
+    mapGfx.lineStyle(320, 0x072948, 0.65);
+    this.spline.draw(mapGfx, 140);
 
-    this.curveSamples.forEach((pt, idx) => {
-      if (idx % 2 === 0) {
-        mapGfx.fillStyle(0x38bdf8, 0.45);
-        mapGfx.fillCircle(pt.x, pt.y, 6);
+    // Canal principal de agua rápida
+    mapGfx.lineStyle(260, 0x0b3b60, 0.78);
+    this.spline.draw(mapGfx, 140);
+
+    // Núcleo turquesa de máxima velocidad
+    mapGfx.lineStyle(150, 0x0e537d, 0.45);
+    this.spline.draw(mapGfx, 140);
+
+    // Estelas orgánicas de corriente submarina (reemplaza los puntos de carretera)
+    for (let i = 0; i < this.curveSamples.length - 4; i += 5) {
+      const p1 = this.curveSamples[i];
+      const p2 = this.curveSamples[i + 3];
+      const offset = Math.sin(i * 0.4) * 55;
+      mapGfx.lineStyle(2.5, 0x38bdf8, 0.35);
+      mapGfx.lineBetween(p1.x + offset, p1.y, p2.x + offset, p2.y);
+
+      mapGfx.lineStyle(1.5, 0x7dd3fc, 0.25);
+      mapGfx.lineBetween(p1.x - offset * 0.7, p1.y + 10, p2.x - offset * 0.7, p2.y + 10);
+    }
+
+    // Partículas animadas que fluyen dentro de la Corriente de Cromwell
+    this.currentStreams = [];
+    for (let i = 0; i < 65; i++) {
+      const progress = Math.random();
+      const lateralOffset = (Math.random() - 0.5) * 200;
+      const pt = this.spline.getPoint(progress);
+      const streak = this.add.rectangle(pt.x + lateralOffset, pt.y, 3, 18, 0x7dd3fc, 0.42).setDepth(2);
+      this.currentStreams.push({
+        sprite: streak,
+        progress,
+        lateralOffset,
+        speed: 0.00035 + Math.random() * 0.00025
+      });
+    }
+
+    // 3. FLORA MARINA DECORATIVA DE GALÁPAGOS (Gusanos tubícolas / Corales bioluminiscentes)
+    for (let i = 0; i < 70; i++) {
+      const fx = bgRng.between(60, WORLD_WIDTH - 60);
+      const fy = bgRng.between(260, WORLD_HEIGHT - 260);
+      if (!this.isInsideChannel(fx, fy, 150)) {
+        this.add.image(fx, fy, 'flora_marina')
+          .setScale(bgRng.realInRange(0.75, 1.35))
+          .setAlpha(0.7)
+          .setDepth(2);
       }
-    });
+    }
 
-    // 2. Ubicación espacial: SALIDA (Isla Fernandina) y META (Rift Galápagos)
-    this.add.rectangle(800, 170, 340, 56, 0x10b981).setStrokeStyle(3, 0xa7f3d0);
+    // 4. BALIZAS OCEANOGRÁFICAS: SALIDA (Fernandina) y META (Rift Galápagos)
+    this.add.rectangle(800, 170, 340, 56, 0x0d9488, 0.9).setStrokeStyle(3, 0x5eead4).setDepth(3);
     this.add.text(800, 170, 'SALIDA: FERNANDINA', {
+      fontFamily: 'monospace',
+      fontSize: '21px',
+      fontStyle: 'bold',
+      color: '#f0fdfa'
+    }).setOrigin(0.5).setDepth(4);
+
+    this.add.rectangle(800, 4350, 360, 64, 0x0284c7, 0.92).setStrokeStyle(4, 0xbae6fd).setDepth(3);
+    this.add.text(800, 4350, 'META: RIFT GALÁPAGOS', {
       fontFamily: 'monospace',
       fontSize: '22px',
       fontStyle: 'bold',
-      color: '#022c22'
-    }).setOrigin(0.5);
+      color: '#ffffff'
+    }).setOrigin(0.5).setDepth(4);
 
-    this.add.rectangle(800, 4350, 360, 64, 0xffffff).setStrokeStyle(4, 0x38bdf8);
-    this.add.text(800, 4350, 'META: RIFT GALÁPAGOS', {
-      fontFamily: 'monospace',
-      fontSize: '23px',
-      fontStyle: 'bold',
-      color: '#0f172a'
-    }).setOrigin(0.5);
-
-    // Zona invisible de meta
     this.goalZone = this.add.zone(800, 4420, 320, 90);
     this.physics.world.enable(this.goalZone, Phaser.Physics.Arcade.STATIC_BODY);
 
-    // 3. Chimeneas basálticas posicionadas de forma procedural
+    // 5. CHIMENEAS BASÁLTICAS POSICIONADAS DE FORMA PROCEDURAL
     this.rocks = this.physics.add.staticGroup();
     const rng = new Phaser.Math.RandomDataGenerator(['sonda-nadir-galapagos']);
     for (let i = 0; i < 95; i++) {
@@ -71,12 +123,37 @@ export class GameScene extends Phaser.Scene {
       if (!this.isInsideChannel(rx, ry, 185)) {
         const rock = this.rocks.create(rx, ry, 'roca');
         rock.setCircle(22, 6, 6);
+        rock.setAngle(rng.between(0, 360));
+        rock.setDepth(5);
       }
     }
 
-    // 4. Entidades: Sonda Nadir y Leviatanes Abisales
+    // 6. ENTIDADES: Sonda Nadir, Burbujas y Leviatanes Abisales
     this.player = new Player(this, 800, 250);
     this.isFinished = false;
+
+    // Estela de burbujas de la hélice del submarino
+    this.bubbleEmitter = this.add.particles(0, 0, 'burbuja', {
+      speed: { min: 15, max: 50 },
+      angle: { min: 250, max: 290 },
+      scale: { start: 0.85, end: 0.15 },
+      alpha: { start: 0.75, end: 0 },
+      lifespan: 950,
+      frequency: 85,
+      follow: this.player
+    }).setDepth(9);
+
+    // Nieve marina / Plancton flotando en todo el océano
+    this.add.particles(0, 0, 'burbuja', {
+      x: { min: 0, max: WORLD_WIDTH },
+      y: { min: 0, max: WORLD_HEIGHT },
+      speedY: { min: -12, max: -4 },
+      speedX: { min: -6, max: 6 },
+      scale: { min: 0.2, max: 0.45 },
+      alpha: { start: 0.35, end: 0 },
+      lifespan: 5000,
+      frequency: 110
+    }).setDepth(12);
 
     this.enemies = this.physics.add.group();
     ENEMY_WAYPOINTS.forEach((wp) => {
@@ -88,11 +165,11 @@ export class GameScene extends Phaser.Scene {
     this.physics.add.overlap(this.player, this.enemies, this.handleEnemyContact, null, this);
     this.physics.add.overlap(this.player, this.goalZone, this.reachGoal, null, this);
 
-    // 5. Cámara con seguimiento suave
+    // 7. CÁMARA CON SEGUIMIENTO SUAVE
     this.cameras.main.setBounds(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
     this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
 
-    // 6. Oscuridad dinámica y cono de luz
+    // 8. OSCURIDAD ABISAL DINÁMICA Y CONO DE LUZ HALÓGENO
     if (this.textures.exists('darknessMap')) {
       this.textures.remove('darknessMap');
     }
@@ -105,7 +182,7 @@ export class GameScene extends Phaser.Scene {
     this.sonarActiveUntil = 0;
     this.sonarCooldownUntil = 0;
 
-    // 7. Controles y capa de interfaz (HUD)
+    // 9. CONTROLES Y HUD
     this.cursors = this.input.keyboard.createCursorKeys();
     this.keys = this.input.keyboard.addKeys({
       up: Phaser.Input.Keyboard.KeyCodes.W,
@@ -134,17 +211,35 @@ export class GameScene extends Phaser.Scene {
     return false;
   }
 
+  triggerVisualSonarWave() {
+    const wave = this.add.circle(this.player.x, this.player.y, 20, 0x38bdf8, 0)
+      .setStrokeStyle(3, 0x38bdf8, 0.9)
+      .setDepth(28);
+
+    this.tweens.add({
+      targets: wave,
+      radius: 650,
+      alpha: 0,
+      duration: 1100,
+      ease: 'Cubic.easeOut',
+      onUpdate: () => {
+        wave.setStrokeStyle(3, 0x38bdf8, Math.max(0, 1 - wave.radius / 650));
+      },
+      onComplete: () => wave.destroy()
+    });
+  }
+
   createHUD() {
     this.add.text(SCREEN_WIDTH / 2, 26, 'GALÁPAGOS - USA WASD | [ESPACIO] SONAR', {
       fontFamily: 'monospace',
       fontSize: '15px',
       fontStyle: 'bold',
       color: '#e2e8f0',
-      backgroundColor: '#0f172acc',
+      backgroundColor: '#061529cc',
       padding: { x: 12, y: 6 }
     }).setOrigin(0.5).setScrollFactor(0).setDepth(40);
 
-    this.add.rectangle(910, 34, 170, 44, 0x0f172a, 0.9)
+    this.add.rectangle(910, 34, 170, 44, 0x061529, 0.9)
       .setStrokeStyle(2, 0x38bdf8)
       .setScrollFactor(0)
       .setDepth(40);
@@ -161,7 +256,7 @@ export class GameScene extends Phaser.Scene {
       fontSize: '14px',
       fontStyle: 'bold',
       color: '#38bdf8',
-      backgroundColor: '#0f172acc',
+      backgroundColor: '#061529cc',
       padding: { x: 10, y: 6 }
     }).setScrollFactor(0).setDepth(40);
 
@@ -175,8 +270,8 @@ export class GameScene extends Phaser.Scene {
     ];
 
     btnSpec.forEach((b) => {
-      const rect = this.add.rectangle(b.x, b.y, 50, 50, 0x334155, 0.75)
-        .setStrokeStyle(2, 0x94a3b8)
+      const rect = this.add.rectangle(b.x, b.y, 50, 50, 0x0f2942, 0.8)
+        .setStrokeStyle(2, 0x38bdf8)
         .setScrollFactor(0)
         .setDepth(40)
         .setInteractive();
@@ -188,8 +283,8 @@ export class GameScene extends Phaser.Scene {
       }).setOrigin(0.5).setScrollFactor(0).setDepth(41);
 
       rect.on('pointerdown', () => { this.touchState[b.dir] = true; rect.setFillStyle(0x38bdf8, 0.9); });
-      rect.on('pointerup', () => { this.touchState[b.dir] = false; rect.setFillStyle(0x334155, 0.75); });
-      rect.on('pointerout', () => { this.touchState[b.dir] = false; rect.setFillStyle(0x334155, 0.75); });
+      rect.on('pointerup', () => { this.touchState[b.dir] = false; rect.setFillStyle(0x0f2942, 0.8); });
+      rect.on('pointerout', () => { this.touchState[b.dir] = false; rect.setFillStyle(0x0f2942, 0.8); });
     });
   }
 
@@ -232,15 +327,28 @@ export class GameScene extends Phaser.Scene {
     return `${minutes}:${seconds}:${centiseconds}`;
   }
 
-  update(time) {
+  update(time, delta) {
     if (this.isFinished) return;
 
     this.timerText.setText(this.formatElapsedTime(time - this.startTime));
+
+    // Animar partículas de flujo dentro de la Corriente de Cromwell
+    for (let i = 0; i < this.currentStreams.length; i++) {
+      const st = this.currentStreams[i];
+      st.progress += st.speed * delta;
+      if (st.progress > 1) st.progress -= 1;
+      const pt = this.spline.getPoint(st.progress);
+      const tangent = this.spline.getTangent(st.progress);
+      st.sprite.setPosition(pt.x + st.lateralOffset, pt.y);
+      st.sprite.setRotation(Math.atan2(tangent.y, tangent.x) + Math.PI / 2);
+    }
 
     if (Phaser.Input.Keyboard.JustDown(this.keys.sonar) && time > this.sonarCooldownUntil) {
       this.sonarActiveUntil = time + 2200;
       this.sonarCooldownUntil = time + 3500;
       sfx.playPing();
+      this.triggerVisualSonarWave();
+
       this.enemies.children.iterate((mob) => {
         if (Phaser.Math.Distance.Between(this.player.x, this.player.y, mob.x, mob.y) < 650) {
           mob.alertUntil = time + 4000;
@@ -264,6 +372,10 @@ export class GameScene extends Phaser.Scene {
 
     this.player.handleMovement(inputState, currentMaxSpeed, time);
 
+    // Emitir más burbujas cuando la sonda acelera
+    const moving = inputState.left || inputState.right || inputState.up || inputState.down;
+    this.bubbleEmitter.emitting = moving;
+
     this.enemies.children.iterate((mob) => mob.updateAI(this.player, time));
 
     this.updateDarknessLayer(time);
@@ -277,23 +389,38 @@ export class GameScene extends Phaser.Scene {
 
     ctx.globalCompositeOperation = 'source-over';
     const isSonar = time < this.sonarActiveUntil;
-    ctx.fillStyle = isSonar ? 'rgba(3, 12, 28, 0.45)' : 'rgba(2, 6, 15, 0.93)';
+    // Azul abisal muy oscuro en lugar de negro plano
+    ctx.fillStyle = isSonar ? 'rgba(4, 24, 48, 0.38)' : 'rgba(2, 9, 22, 0.91)';
     ctx.fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
 
     ctx.globalCompositeOperation = 'destination-out';
 
-    const aura = ctx.createRadialGradient(subX, subY, 15, subX, subY, 120);
+    // Aura alrededor de la sonda
+    const aura = ctx.createRadialGradient(subX, subY, 15, subX, subY, 125);
     aura.addColorStop(0, 'rgba(0,0,0,1)');
     aura.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = aura;
     ctx.beginPath();
-    ctx.arc(subX, subY, 120, 0, Math.PI * 2);
+    ctx.arc(subX, subY, 125, 0, Math.PI * 2);
     ctx.fill();
 
+    // Cono de luz frontal
     const angle = this.player.rotation;
     const spread = 0.48;
-    const length = 340;
-    ctx.fillStyle = 'rgba(0,0,0,0.88)';
+    const length = 350;
+    ctx.fillStyle = 'rgba(0,0,0,0.9)';
+    ctx.beginPath();
+    ctx.moveTo(subX, subY);
+    ctx.arc(subX, subY, length, angle - spread, angle + spread);
+    ctx.closePath();
+    ctx.fill();
+
+    // Tinte acuático suave sobre el haz de luz
+    ctx.globalCompositeOperation = 'source-over';
+    const beamTint = ctx.createRadialGradient(subX, subY, 20, subX, subY, length);
+    beamTint.addColorStop(0, 'rgba(125, 211, 252, 0.16)');
+    beamTint.addColorStop(1, 'rgba(14, 165, 233, 0)');
+    ctx.fillStyle = beamTint;
     ctx.beginPath();
     ctx.moveTo(subX, subY);
     ctx.arc(subX, subY, length, angle - spread, angle + spread);
