@@ -15,11 +15,14 @@ jobs:
       - name: Clonar repositorio
         uses: actions/checkout@v4
 
-      - name: Publicar build HTML5 en Itch.io con Butler
-        uses: josephbmanley/butler-publish-itchio-action@v1.0.3
+      - name: Instalar Butler oficial de Itch.io
+        run: |
+          curl -L -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip butler.zip
+          chmod +x butler
+          ./butler -V
+
+      - name: Publicar build HTML5 en Itch.io
         env:
-          BUTLER_CREDENTIALS: ${{ secrets.BUTLER_API_KEY }}
-          CHANNEL: html5
-          ITCH_GAME: fosa-abisal-sonda-nadir
-          ITCH_USER: DigitalRonny
-          PACKAGE: mi-primer-juego
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: ./butler push mi-primer-juego DigitalRonny/fosa-abisal-sonda-nadir:html5
