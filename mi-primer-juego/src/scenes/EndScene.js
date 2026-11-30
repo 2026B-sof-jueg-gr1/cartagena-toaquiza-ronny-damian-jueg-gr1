@@ -17,12 +17,12 @@ export class EndScene extends Phaser.Scene {
 
     this.add.rectangle(cx, cy, SCREEN_WIDTH, SCREEN_HEIGHT, this.victory ? 0x022c22 : 0x2a0808);
 
-    const title = this.victory ? '¡EXTRACCIÓN COMPLETADA!' : 'LA FOSA HA RECLAMADO LA SONDA';
+    const title = this.victory ? '¡MUESTREO EN EL RIFT COMPLETADO!' : 'EL ABISMO DE GALÁPAGOS RECLAMÓ LA SONDA';
     const titleColor = this.victory ? '#34d399' : '#f87171';
 
     this.add.text(cx, 200, title, {
       fontFamily: 'monospace',
-      fontSize: '40px',
+      fontSize: '34px',
       fontStyle: 'bold',
       color: titleColor
     }).setOrigin(0.5);
@@ -44,7 +44,7 @@ export class EndScene extends Phaser.Scene {
       .setInteractive({ useHandCursor: true })
       .setStrokeStyle(2, 0xe0f2fe);
 
-    this.add.text(cx, 465, 'REINICIAR INMEDIATAMENTE [CLIC / R]', {
+    this.add.text(cx, 465, 'REINICIAR INMERSIÓN [CLIC / R]', {
       fontFamily: 'monospace',
       fontSize: '16px',
       fontStyle: 'bold',

@@ -11,30 +11,37 @@ export class MenuScene extends Phaser.Scene {
     const cy = SCREEN_HEIGHT / 2;
 
     this.add.rectangle(cx, cy, SCREEN_WIDTH, SCREEN_HEIGHT, 0x030712);
-    this.add.circle(cx, cy - 40, 260, 0x0c4a6e, 0.15);
+    this.add.circle(cx, cy - 40, 260, 0x0c4a6e, 0.18);
 
-    this.add.text(cx, 150, 'FOSA ABISAL: SONDA NADIR', {
+    this.add.text(cx, 115, 'RESERVA MARINA DE GALÁPAGOS // RIFT ABISAL', {
+      fontFamily: 'monospace',
+      fontSize: '15px',
+      fontStyle: 'bold',
+      color: '#38bdf8'
+    }).setOrigin(0.5);
+
+    this.add.text(cx, 155, 'FOSA ABISAL: SONDA NADIR', {
       fontFamily: 'monospace',
       fontSize: '44px',
       fontStyle: 'bold',
       color: '#ef4444'
     }).setOrigin(0.5);
 
-    this.add.text(cx, 205, 'Desciende desde la salida norte hasta la meta en la fosa sur.', {
+    this.add.text(cx, 205, 'Desciende desde Isla Fernandina hasta los respiraderos hidrotermales.', {
       fontFamily: 'monospace',
-      fontSize: '17px',
+      fontSize: '16px',
       color: '#94a3b8'
     }).setOrigin(0.5);
 
     const rules = [
       '• CONTROLES: WASD, Flechas o Botones Táctiles en pantalla',
-      '• SONAR [ESPACIO]: Revela el mapa por 2.2s pero alerta criaturas cercanas',
-      '• CORRIENTE CENTRAL (Azul): Velocidad máxima (320 px/s)',
-      '• SEDIMENTO ABISAL (Verde oscuro): Penalización de velocidad (< 160 px/s)',
-      '• AUDIO [M]: Activar / Silenciar sonido'
+      '• SONAR [ESPACIO]: Revela el rift por 2.2s pero alerta fauna endémica',
+      '• CORRIENTE DE CROMWELL (Azul): Impulso máximo (320 px/s)',
+      '• SEDIMENTO VOLCÁNICO (Oscuro): Arrastre y frenado (< 160 px/s)',
+      '• AUDIO [M]: Activar / Silenciar telemetría sonora'
     ];
 
-    this.add.text(cx, 330, rules.join('\n\n'), {
+    this.add.text(cx, 335, rules.join('\n\n'), {
       fontFamily: 'monospace',
       fontSize: '16px',
       color: '#cbd5e1',

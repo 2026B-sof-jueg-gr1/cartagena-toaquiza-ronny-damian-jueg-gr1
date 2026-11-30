@@ -20,7 +20,7 @@ export class GameScene extends Phaser.Scene {
   create() {
     this.physics.world.setBounds(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
 
-    // 1. Nivel: Sedimento exterior y Corriente trazada por 9 puntos
+    // 1. Nivel: Sedimento volcánico y Corriente de Cromwell trazada por 9 puntos
     const mapGfx = this.add.graphics();
     mapGfx.fillStyle(0x06241c, 1);
     mapGfx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
@@ -41,30 +41,30 @@ export class GameScene extends Phaser.Scene {
       }
     });
 
-    // 2. Ubicación espacial: SALIDA (Norte) y META (Sur)
-    this.add.rectangle(800, 170, 260, 56, 0x10b981).setStrokeStyle(3, 0xa7f3d0);
-    this.add.text(800, 170, 'SALIDA', {
+    // 2. Ubicación espacial: SALIDA (Isla Fernandina) y META (Rift Galápagos)
+    this.add.rectangle(800, 170, 340, 56, 0x10b981).setStrokeStyle(3, 0xa7f3d0);
+    this.add.text(800, 170, 'SALIDA: FERNANDINA', {
       fontFamily: 'monospace',
-      fontSize: '26px',
+      fontSize: '22px',
       fontStyle: 'bold',
       color: '#022c22'
     }).setOrigin(0.5);
 
-    this.add.rectangle(800, 4350, 280, 64, 0xffffff).setStrokeStyle(4, 0x38bdf8);
-    this.add.text(800, 4350, 'META', {
+    this.add.rectangle(800, 4350, 360, 64, 0xffffff).setStrokeStyle(4, 0x38bdf8);
+    this.add.text(800, 4350, 'META: RIFT GALÁPAGOS', {
       fontFamily: 'monospace',
-      fontSize: '28px',
+      fontSize: '23px',
       fontStyle: 'bold',
       color: '#0f172a'
     }).setOrigin(0.5);
 
-    // Zona invisible de meta que detiene la carrera
+    // Zona invisible de meta
     this.goalZone = this.add.zone(800, 4420, 320, 90);
     this.physics.world.enable(this.goalZone, Phaser.Physics.Arcade.STATIC_BODY);
 
-    // 3. Rocas abisales posicionadas de forma procedural
+    // 3. Chimeneas basálticas posicionadas de forma procedural
     this.rocks = this.physics.add.staticGroup();
-    const rng = new Phaser.Math.RandomDataGenerator(['sonda-nadir-epn']);
+    const rng = new Phaser.Math.RandomDataGenerator(['sonda-nadir-galapagos']);
     for (let i = 0; i < 95; i++) {
       const rx = rng.between(70, WORLD_WIDTH - 70);
       const ry = rng.between(320, WORLD_HEIGHT - 280);
@@ -74,7 +74,7 @@ export class GameScene extends Phaser.Scene {
       }
     }
 
-    // 4. Entidades: Jugador y Criaturas
+    // 4. Entidades: Sonda Nadir y Leviatanes Abisales
     this.player = new Player(this, 800, 250);
     this.isFinished = false;
 
@@ -88,7 +88,7 @@ export class GameScene extends Phaser.Scene {
     this.physics.add.overlap(this.player, this.enemies, this.handleEnemyContact, null, this);
     this.physics.add.overlap(this.player, this.goalZone, this.reachGoal, null, this);
 
-    // 5. Cámara con seguimiento suave y límites del mapa
+    // 5. Cámara con seguimiento suave
     this.cameras.main.setBounds(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
     this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
 
@@ -135,9 +135,9 @@ export class GameScene extends Phaser.Scene {
   }
 
   createHUD() {
-    this.add.text(SCREEN_WIDTH / 2, 26, 'VISTA CENITAL - USA WASD | [ESPACIO] SONAR', {
+    this.add.text(SCREEN_WIDTH / 2, 26, 'GALÁPAGOS - USA WASD | [ESPACIO] SONAR', {
       fontFamily: 'monospace',
-      fontSize: '16px',
+      fontSize: '15px',
       fontStyle: 'bold',
       color: '#e2e8f0',
       backgroundColor: '#0f172acc',
@@ -156,9 +156,9 @@ export class GameScene extends Phaser.Scene {
       color: '#ffffff'
     }).setOrigin(0.5).setScrollFactor(0).setDepth(41);
 
-    this.statusText = this.add.text(24, 20, 'CASCO: 100%\nCORRIENTE: 320 px/s', {
+    this.statusText = this.add.text(24, 20, 'CASCO: 100% | CROMWELL: 320 px/s', {
       fontFamily: 'monospace',
-      fontSize: '15px',
+      fontSize: '14px',
       fontStyle: 'bold',
       color: '#38bdf8',
       backgroundColor: '#0f172acc',
@@ -252,7 +252,7 @@ export class GameScene extends Phaser.Scene {
     const currentMaxSpeed = onChannel ? SPEED_TRENCH : SPEED_SILT;
 
     this.statusText.setText(
-      `CASCO: ${this.player.hull}% | ${onChannel ? 'CORRIENTE: 320 px/s' : 'SEDIMENTO: 140 px/s (<160)'}`
+      `CASCO: ${this.player.hull}% | ${onChannel ? 'CROMWELL: 320 px/s' : 'SEDIMENTO: 140 px/s (<160)'}`
     );
 
     const inputState = {
